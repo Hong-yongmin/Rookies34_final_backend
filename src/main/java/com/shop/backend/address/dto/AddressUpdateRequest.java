@@ -1,12 +1,15 @@
 package com.shop.backend.address.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
 public class AddressUpdateRequest {
+    @JsonAlias("name")
     private String recipient_name;
+    @JsonAlias("phone")
     private String recipient_phone;
     private String zipcode;
     private String address;
