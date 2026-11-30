@@ -64,7 +64,7 @@ public class SellerOrderRepository {
         String sql = "UPDATE order_item SET expected_delivery_date=%s, courier=%s, tracking_no=%s ".formatted(
                 cf.q(req.getExpected_delivery_date()), cf.q(req.getCourier()), cf.q(req.getTracking_no())); // 없으면 NULL
         if (req.getTracking_no() != null && !req.getTracking_no().isBlank()){
-            sql += ", status='SHIPPING' ";
+            sql += ", status='COMPLETED' ";
         }
         sql += "WHERE order_item_id=%d AND seller_id='%s'".formatted(order_item_id, id);
         int rows = jdbcTemplate.update(sql);
