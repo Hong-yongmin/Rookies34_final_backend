@@ -32,7 +32,7 @@ public class SellerClaimService {
         if(Objects.equals(decision, "COMPLETED")){ // 승인인 경우 order_item과 settlement의 상태 변경
             Integer order_item_id = sellerClaimRepository.getOrderItemId(claim_id);
             if(!sellerClaimRepository.updateOrderItemStatus(order_item_id)) return false;
-            if(!sellerClaimRepository.updateSettlementStatus(claim_id)) return false;
+            if(!sellerClaimRepository.updateSettlementStatus(order_item_id)) return false;
         }
         return true;
     }

@@ -39,6 +39,16 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.OK).body(orderService.createOrder(id, req));
     }
 
+    @PostMapping("/confirm")
+    public ResponseEntity<OrderConfirmResponse> confirmOrder(
+            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+            @RequestBody OrderConfirmRequest req){
+        if (!userChecker.isUser(id)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(orderService.confirmOrder(id, req));
+    }
+
     @GetMapping
     public ResponseEntity<OrderListResponse> myOrders(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,

@@ -1,5 +1,6 @@
 package com.shop.backend.order.service;
 
+import com.shop.backend.global.common.PortOneClient;
 import com.shop.backend.order.dto.*;
 import com.shop.backend.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -8,11 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class OrderService {
     private final OrderRepository orderRepository;
+    private final PortOneClient portOneClient;
 
     private boolean isBlank(String v){ return v == null || v.isBlank(); }
 
@@ -143,10 +146,44 @@ public class OrderService {
             return fail();
         }
 
+        // 결제 식별자 생성 — DB에 저장하지 않고 응답으로만 전달 (프론트가 포트원 결제창 호출에 사용)
+        String payment_id = UUID.randomUUID().toString();
+
         return OrderCreateResponse.builder()
                 .code("ok")
                 .order_id(order_id)
+                .payment_id(payment_id)
+                .total_amount(total_amount)
                 .build();
+    }
+
+    public OrderConfirmResponse confirmOrder(String id, OrderConfirmRequest req){
+        if (req.getOrder_id() == null || isBlank(req.getPayment_id())){
+            return OrderConfirmResponse.builder().code("no").build();
+        }
+
+        // 본인 주문의 결제 예정 금액 (주문 시 서버가 계산해 저장해 둔 값)
+        Integer order_amount = orderRepository.getOrderAmount(id, req.getOrder_id());
+        if (order_amount == null){ // 본인 주문이 아니거나 없는 주문
+            return OrderConfirmResponse.builder().code("no").build();
+        }
+
+        // 포트원에 실제 결제 내역 조회 (payment_id로 단건 조회)
+        PortOneClient.PaymentResult paid = portOneClient.getPayment(req.getPayment_id());
+        if (paid == null || !"PAID".equals(paid.status())){ // 결제가 완료되지 않았거나 조회 실패
+            return OrderConfirmResponse.builder().code("no").build();
+        }
+
+        // ⚠️ 취약점(결제 금액 변조): 실제 결제 금액(paid.amount())을 주문 금액(order_amount)과 비교하지 않음
+        //    정상 구현이라면 아래 검증을 넣어야 함:
+        //      if (paid.amount() == null || paid.amount().intValue() != order_amount.intValue()){
+        //          return OrderConfirmResponse.builder().code("no").build();
+        //      }
+        //    → 비교를 생략했으므로 결제창에서 금액을 100원으로 조작해도 그대로 결제 완료 처리됨
+        //    → orders.total_amount 는 주문 시 계산된 값(예: 10000) 그대로, 실제 결제는 100원
+
+        orderRepository.markOrderPaid(id, req.getOrder_id()); // 상태만 PAID 로 (total_amount 은 그대로 둠)
+        return OrderConfirmResponse.builder().code("ok").build();
     }
 
     public OrderListResponse getOrders(String id, OrderListRequest req){

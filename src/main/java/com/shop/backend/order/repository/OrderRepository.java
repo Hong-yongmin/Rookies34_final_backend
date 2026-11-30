@@ -130,7 +130,7 @@ public class OrderRepository {
          */
         String sql = ("INSERT INTO orders (user_id, status, payment_method, product_amount, discount_amount, coupon_id, coupon_discount, "
                 + "use_points, total_amount, recipient_name, recipient_phone, zipcode, address, address_detail, delivery_request, ordered_at) "
-                + "VALUES ('%s', 'PAID', '%s', %d, %d, %s, %d, %d, %d, '%s', '%s', '%s', '%s', %s, %s, NOW())").formatted(   // ordered_at = 주문 시각
+                + "VALUES ('%s', 'PENDING', '%s', %d, %d, %s, %d, %d, %d, '%s', '%s', '%s', '%s', %s, %s, NOW())").formatted(   // ordered_at = 주문 시각
                 id, req.getPayment_method(), product_amount, discount_amount,
                 req.getCoupon_id() == null ? "NULL" : req.getCoupon_id(), coupon_discount, use_points, total_amount,
                 req.getRecipient_name(), req.getRecipient_phone(), addr.getZipcode(), addr.getAddress(),
@@ -147,11 +147,11 @@ public class OrderRepository {
     public Boolean insertOrderItems(Long order_id, List<Long> cart_item_ids){
         /*
          * 장바구니 항목을 주문 상품으로 저장
-         * 상품명, 판매가는 주문 시점 값 복사, 상태는 PAID
+         * 상품명, 판매가는 주문 시점 값 복사, 상태는 PENDING (결제 확인 시 PAID 로 변경)
          * 쿼리 실행 성공 시 true 반환
          */
         String sql = ("INSERT INTO order_item (order_id, product_id, seller_id, product_name, price, quantity, status) "
-                + "SELECT %d, p.product_id, p.seller_id, p.name, p.price, ci.quantity, 'PAID' "
+                + "SELECT %d, p.product_id, p.seller_id, p.name, p.price, ci.quantity, 'PENDING' "
                 + "FROM cart_item ci, product p "
                 + "WHERE ci.product_id=p.product_id AND ci.cart_item_id IN (%s)").formatted(order_id, cf.join(cart_item_ids));
         int rows = jdbcTemplate.update(sql);
@@ -312,5 +312,29 @@ public class OrderRepository {
         );
 
         return !result.isEmpty();
+    }
+
+    public Integer getOrderAmount(String id, Long order_id){
+        /*
+         * 본인 주문의 결제 금액(total_amount) 조회 — 없거나 본인 주문이 아니면 null
+         */
+        String sql = "SELECT total_amount FROM orders WHERE order_id=%d AND user_id='%s'".formatted(order_id, id);
+        List<Integer> list = jdbcTemplate.query(sql, (rs, i) -> rs.getInt("total_amount"));
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public Boolean markOrderPaid(String id, Long order_id){
+        /*
+         * 결제 확인 후 주문/주문상품 상태를 PENDING → PAID 로 변경 (금액은 변경하지 않음)
+         * 주문(orders)은 본인 주문인지 user_id 로 확인 후 변경하고,
+         * 그 주문이 바뀐 경우에만 주문상품(order_item)의 PENDING 항목들을 PAID 로 올린다.
+         */
+        String orderSql = "UPDATE orders SET status='PAID' WHERE order_id=%d AND user_id='%s'".formatted(order_id, id);
+        boolean updated = jdbcTemplate.update(orderSql) > 0;
+        if (updated){
+            String itemSql = "UPDATE order_item SET status='PAID' WHERE order_id=%d AND status='PENDING'".formatted(order_id);
+            jdbcTemplate.update(itemSql);
+        }
+        return updated;
     }
 }
