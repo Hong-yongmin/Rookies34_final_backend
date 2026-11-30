@@ -207,4 +207,11 @@ public class OrderService {
         detail.setItems(orderRepository.getOrderItems(order_id));
         return detail;
     }
+
+    public OrderResponse cancelOrder(Long order_id){
+        if(orderRepository.cancelOrder(order_id)){
+            return OrderResponse.builder().code("ok").build();
+        }
+        return OrderResponse.builder().code("no").build();
+    }
 }

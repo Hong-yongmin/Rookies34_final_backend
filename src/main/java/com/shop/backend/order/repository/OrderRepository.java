@@ -333,7 +333,20 @@ public class OrderRepository {
         boolean updated = jdbcTemplate.update(orderSql) > 0;
         if (updated){
             String itemSql = "UPDATE order_item SET status='PAID' WHERE order_id=%d AND status='PENDING'".formatted(order_id);
-            jdbcTemplate.update(itemSql);
+            updated = jdbcTemplate.update(itemSql) > 0;
+        }
+        return updated;
+    }
+
+    public Boolean cancelOrder(Long order_id){
+        /*
+         * PENDING 상태의 order 취소
+         */
+        String sql = "UPDATE orders SET status='CANCELED' WHERE order_id=%d AND status='PENDING'".formatted(order_id);
+        Boolean updated = jdbcTemplate.update(sql) > 0;
+        if (updated){
+            sql = "UPDATE order_item SET status='CANCELED' WHERE order_id=%d AND status='PENDING'".formatted(order_id);
+            updated = jdbcTemplate.update(sql) > 0;
         }
         return updated;
     }

@@ -1,5 +1,6 @@
 package com.shop.backend.member.controller;
 
+import com.shop.backend.global.security.AdminChecker;
 import com.shop.backend.global.security.JwtAuthenticationFilter;
 import com.shop.backend.global.security.UserChecker;
 import com.shop.backend.member.dto.*;
@@ -17,6 +18,7 @@ public class UserController {
 
     private final UserService userService;
     private final UserChecker userChecker;
+    private final AdminChecker adminChecker;
 
     @PostMapping("/users")
     public ResponseEntity<MemberResponse> signup(@RequestBody UserSignupRequest req){
@@ -26,7 +28,7 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserInfoResponse> myInfo(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id){
-        if (!userChecker.isUser(id)){
+        if (!userChecker.isUser(id) || !adminChecker.isAdmin(id)){
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
         }
         return ResponseEntity.status(HttpStatus.OK).body(userService.getUserInfo(id));

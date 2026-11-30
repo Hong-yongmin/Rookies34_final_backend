@@ -78,4 +78,13 @@ public class OrderController {
         }
         return ResponseEntity.status(HttpStatus.OK).body(orderService.getOrderDetail(id, order_id));
     }
+
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> cancelOrder(
+            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+            @PathVariable("orderId") Long order_id){
+        if (!userChecker.isUser(id)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
+        }
+    }
 }

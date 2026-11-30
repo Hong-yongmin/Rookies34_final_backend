@@ -34,7 +34,7 @@ public class SellerController {
     @GetMapping("/seller/profile")
     public ResponseEntity<SellerInfoResponse> myInfo(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id){
-        if (!sellerChecker.isSeller(id)){
+        if (!sellerChecker.isSeller(id) || !adminChecker.isAdmin(id)){
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "판매자 권한 필요");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sellerService.getSellerInfo(id));
