@@ -12,8 +12,8 @@ import java.io.InputStream;
 @Component
 public class FileUploader {
 
-    // 리눅스 WAS 기준 파일 저장 루트 (application.properties의 file.upload-dir, 없으면 /var/shop/uploads)
-    @Value("${file.upload-dir:/var/shop/uploads}")
+    // 리눅스 WAS 기준 파일 저장 루트 (application.properties의 file.upload-dir)
+    @Value("${file.upload-dir}")
     private String uploadDir;
 
     public String save(MultipartFile file, String subDir) throws IOException {
