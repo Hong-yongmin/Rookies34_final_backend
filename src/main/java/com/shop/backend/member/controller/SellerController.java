@@ -63,19 +63,10 @@ public class SellerController {
     @GetMapping("/seller/cert-file") // 사업자등록증 다운로드
     public ResponseEntity<Resource> downloadCertFile(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
-            @RequestParam(name = "download_token", required = false) String downloadToken,
             @RequestParam(name = "path", required = false) String path){
-        if (downloadToken != null) {
-            String owner = certificateLinks.getSellerId(downloadToken);
-            if (id != null && !id.equals(owner)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "다운로드 권한이 없습니다.");
-            }
-            return fileDownloader.download(sellerService.getCertificatePath(owner));
-        }
-        if (id != null && sellerChecker.isSeller(id)) {
-            return fileDownloader.download(sellerService.getCertificatePath(id));
-        }
-        if (id != null && adminChecker.isAdmin(id)) {
+        // 로그인한 판매자 또는 관리자면 프론트에서 받은 path 의 파일을 그대로 반환
+        // ⚠️ 소유자 확인·경로 검증 없음 — 경로 조작(디렉터리 트래버설) 진단 포인트
+        if (id != null && (sellerChecker.isSeller(id) || adminChecker.isAdmin(id))) {
             return fileDownloader.download(path);
         }
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "권한 필요");

@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @RequiredArgsConstructor
@@ -68,7 +70,9 @@ public class SellerService {
     public SellerInfoResponse getSellerInfo(String id){
         SellerInfo info = sellerRepository.getSellerInfo(id);
         if (!isBlank(info.getCert_file_url())) {
-            info.setCert_download_url(certificateLinks.createLink(id));
+            // 저장 경로(cert_file_url)를 그대로 쿼리 파라미터로 전달하는 다운로드 URL (경로 조작 진단 포인트)
+            info.setCert_download_url("/api/seller/cert-file?path="
+                    + URLEncoder.encode(info.getCert_file_url(), StandardCharsets.UTF_8));
         }
 
         return SellerInfoResponse.builder()
