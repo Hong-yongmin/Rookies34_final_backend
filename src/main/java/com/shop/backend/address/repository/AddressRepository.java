@@ -27,7 +27,7 @@ public class AddressRepository {
         return jdbcTemplate.update(sql) > 0;
     }
 
-    public Boolean updateAddress(Integer addressId, AddressUpdateRequest req) {
+    public Boolean updateAddress(String addressId, AddressUpdateRequest req) {
         String sql = "UPDATE address SET recipient_name=" + cf.q(req.getRecipient_name())
                 + ", recipient_phone=" + cf.q(req.getRecipient_phone())
                 + ", zipcode=" + cf.q(req.getZipcode())
@@ -38,7 +38,7 @@ public class AddressRepository {
         return jdbcTemplate.update(sql) > 0;
     }
 
-    public Boolean deleteAddress(Integer addressId) {
+    public Boolean deleteAddress(String addressId) {
         return jdbcTemplate.update("DELETE FROM address WHERE address_id=" + addressId) > 0;
     }
 
@@ -52,24 +52,18 @@ public class AddressRepository {
         return n == null ? 0 : n;
     }
 
-    public Boolean isDefault(String loginId, Integer addressId) {
-        // 본인 소유면 기본 여부(true/false), 소유가 아니거나 없으면 null
+    public Boolean isDefault(String loginId, String addressId) {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT is_default FROM address WHERE address_id=" + addressId + " AND user_id=" + cf.q(loginId));
+                "SELECT is_default FROM address WHERE address_id=" + addressId);
         if (rows.isEmpty()) return null;
         Object v = rows.get(0).get("is_default");
         return v != null && (v instanceof Number ? ((Number) v).intValue() != 0 : Boolean.parseBoolean(v.toString()));
     }
 
     public void promoteDefault(String loginId) {
-        // 남은 배송지 중 가장 오래된 것을 기본으로 승격 (기본 배송지 삭제 후 호출)
-        jdbcTemplate.update("UPDATE address SET is_default=true WHERE user_id=" + cf.q(loginId)
-                + " ORDER BY address_id LIMIT 1");
-    }
-
-    public void clearCartAddress(String loginId, Integer addressId) {
-        // 장바구니에서 선택 중인 배송지면 선택 해제 (cart → address FK 때문에 삭제 전 호출)
-        jdbcTemplate.update("UPDATE cart SET address_id=NULL WHERE address_id=" + addressId
-                + " AND user_id=" + cf.q(loginId));
+        jdbcTemplate.update(
+                "UPDATE address SET is_default=true WHERE address_id=("
+                        + "SELECT aid FROM (SELECT MIN(address_id) AS aid FROM address WHERE user_id=" + cf.q(loginId) + ") t"
+                        + ") AND NOT EXISTS (SELECT 1 FROM (SELECT * FROM address) a WHERE a.user_id=" + cf.q(loginId) + " AND a.is_default=true)");
     }
 }

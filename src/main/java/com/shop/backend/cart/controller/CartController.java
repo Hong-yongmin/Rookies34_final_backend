@@ -3,7 +3,6 @@ package com.shop.backend.cart.controller;
 import com.shop.backend.cart.dto.*;
 import com.shop.backend.cart.service.CartService;
 import com.shop.backend.global.security.UserChecker;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
@@ -26,7 +25,7 @@ public class CartController {
 
     @PostMapping("/items")
     public Map<String, String> addItem(@RequestAttribute(name = "memberid", required = false) String userId,
-                                       @Valid @RequestBody CartItemsRequest req) {
+                                       @RequestBody CartItemsRequest req) {
         if (!userChecker.isUser(userId)) return NO;
         if (cartService.addItem(userId, req)) return OK;
         return NO;
@@ -34,7 +33,7 @@ public class CartController {
 
     @PatchMapping("/items/{cartItemId}")
     public Map<String, String> updateQuantity(@RequestAttribute(name = "memberid", required = false) String userId,
-                                              @PathVariable Integer cartItemId, @Valid @RequestBody CartItemIdRequest req) {
+                                              @PathVariable String cartItemId, @RequestBody CartItemIdRequest req) {
         if (!userChecker.isUser(userId)) return NO;
         if (cartService.updateQuantity(cartItemId, req.getQuantity())) return OK;
         return NO;

@@ -25,7 +25,7 @@ public class CartService {
 
     public CartResponse getCart(String userId) {
         CartResponse res = new CartResponse();
-        res.setItems(cartRepositroy.findItems(userId));
+        res.setItems(cartRepositroy.listItems(userId));
         res.setNum(res.getItems().size());
         res.setCode("ok");
 
@@ -52,11 +52,11 @@ public class CartService {
         return res;
     }
 
-    public Boolean updateQuantity(Integer cartItemId, Integer quantity) {
+    public Boolean updateQuantity(String cartItemId, String quantity) {
         return cartRepositroy.updateQuantity(cartItemId, quantity);
     }
 
-    public Boolean deleteItems(List<Integer> cartItemIds) {
+    public Boolean deleteItems(List<String> cartItemIds) {
         return cartRepositroy.deleteItems(cartItemIds);
     }
 

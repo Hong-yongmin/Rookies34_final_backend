@@ -1,12 +1,10 @@
 package com.shop.backend.address.dto;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class AddressCreateRequest {
     private String recipient_name;
     private String recipient_phone;

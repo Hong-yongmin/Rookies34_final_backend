@@ -15,10 +15,6 @@ public class Address {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer address_id;
 
-//    @ManyToOne
-//    @JoinColumn(name = "login_id")
-//    private User user;
-
     @Column(nullable = false)
     private String user_id;
 
@@ -39,17 +35,4 @@ public class Address {
 
     @Column(nullable = false)
     private boolean is_default;
-
-    public Address(String recipient_name, String recipient_phone, String zipcode, String address, String address_detail, boolean is_default) {
-        update(recipient_name, recipient_phone, zipcode, address, address_detail, is_default);
-    }
-
-    public void update(String recipient_name, String recipient_phone, String zipcode, String address, String address_detail, boolean is_default) {
-        this.recipient_name = recipient_name;
-        this.recipient_phone = recipient_phone;
-        this.zipcode = zipcode;
-        this.address = address;
-        this.address_detail = address_detail;
-        this.is_default = is_default;
-    }
 }

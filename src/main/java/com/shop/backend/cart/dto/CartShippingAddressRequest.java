@@ -6,5 +6,5 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CartShippingAddressRequest {
-    private Integer address_id;
+    private String address_id;
 }

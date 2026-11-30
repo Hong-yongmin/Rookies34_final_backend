@@ -23,20 +23,19 @@ public class CartRepositroy {
         jdbcTemplate.update("INSERT INTO cart (user_id) VALUES (" + cf.q(userId) + ")");
     }
 
-    public Boolean existsProduct(Integer productId) {
+    public Boolean existsProduct(String productId) {
         return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM product WHERE product_id = ? AND status = 'APPROVED'",
-                Integer.class, productId) > 0;
+                "SELECT COUNT(*) FROM product WHERE product_id=" + productId, Integer.class) > 0;
     }
 
-    public Boolean addItem(Integer cartId, Integer productId, Integer quantity) {
+    public Boolean addItem(Integer cartId, String productId, String quantity) {
         return jdbcTemplate.update("INSERT INTO cart_item (cart_id, product_id, quantity) VALUES ("
                 + cartId + "," + productId + "," + quantity + ")") > 0;
     }
 
-    public List<CartResponse.item> findItems(String userId) {
+    public List<CartResponse.item> listItems(String userId) {
         return jdbcTemplate.query("SELECT ci.cart_item_id, ci.product_id, ci.quantity,"
-                        + " p.name, p.price, p.discount_rate, p.thumbnail AS thumbnail"
+                        + " p.name, p.price, p.discount_rate, p.thumbnail_url"
                         + " FROM cart c"
                         + " JOIN cart_item ci ON c.cart_id = ci.cart_id"
                         + " JOIN product p ON ci.product_id = p.product_id"
@@ -44,17 +43,17 @@ public class CartRepositroy {
                 new BeanPropertyRowMapper<>(CartResponse.item.class));
     }
 
-    public Boolean updateQuantity(Integer cartItemId, Integer quantity) {
+    public Boolean updateQuantity(String cartItemId, String quantity) {
         return jdbcTemplate.update("UPDATE cart_item SET quantity=" + quantity + " WHERE cart_item_id=" + cartItemId) > 0;
     }
 
-    public Boolean deleteItems(List<Integer> cartItemIds) {
+    public Boolean deleteItems(List<String> cartItemIds) {
         int rows = 0;
-        for (Integer id : cartItemIds) rows += jdbcTemplate.update("DELETE FROM cart_item WHERE cart_item_id=" + id);
+        for (String id : cartItemIds) rows += jdbcTemplate.update("DELETE FROM cart_item WHERE cart_item_id=" + id);
         return rows > 0;
     }
 
-    public Boolean updateSelectedAddress(String userId, Integer addressId) {
+    public Boolean updateSelectedAddress(String userId, String addressId) {
         return jdbcTemplate.update("UPDATE cart SET address_id=" + addressId + " WHERE user_id=" + cf.q(userId)) > 0;
     }
 

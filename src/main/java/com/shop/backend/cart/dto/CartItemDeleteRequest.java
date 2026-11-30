@@ -8,5 +8,5 @@ import java.util.List;
 @Setter
 public class CartItemDeleteRequest {
 
-    private List<Integer> cart_item_ids;
+    private List<String> cart_item_ids;
 }

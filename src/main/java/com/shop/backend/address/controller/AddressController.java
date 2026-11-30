@@ -33,7 +33,7 @@ public class AddressController {
 
     @PutMapping("/{addressId}")
     public Map<String, String> updateAddress(@RequestAttribute(name = "memberid", required = false) String userId,
-                                             @PathVariable("addressId") Integer addressId, @RequestBody AddressUpdateRequest req) {
+                                             @PathVariable("addressId") String addressId, @RequestBody AddressUpdateRequest req) {
         if (!userChecker.isUser(userId)) return NO;
         if (Boolean.TRUE.equals(addressService.updateAddress(userId, addressId, req))) return OK;
         return NO;
@@ -41,7 +41,7 @@ public class AddressController {
 
     @DeleteMapping("/{addressId}")
     public Map<String, String> deleteAddress(@RequestAttribute(name = "memberid", required = false) String userId,
-                                             @PathVariable("addressId") Integer addressId) {
+                                             @PathVariable("addressId") String addressId) {
         if (!userChecker.isUser(userId)) return NO;
         if (Boolean.TRUE.equals(addressService.deleteAddress(userId, addressId))) return OK;
         return NO;

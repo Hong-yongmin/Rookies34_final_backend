@@ -30,20 +30,18 @@ public class AddressService {
     }
 
     @Transactional
-    public Boolean updateAddress(String userId, Integer addressId, AddressUpdateRequest req) {
+    public Boolean updateAddress(String userId, String addressId, AddressUpdateRequest req) {
         if (Boolean.TRUE.equals(req.getIs_default())) addressRepository.clearDefault(userId);
         return addressRepository.updateAddress(addressId, req);
     }
 
     @Transactional
-    public Boolean deleteAddress(String userId, Integer addressId) {
-        // 본인 소유 배송지만 삭제 (소유 아니면 실패)
+    public Boolean deleteAddress(String userId, String addressId) {
+
         Boolean wasDefault = addressRepository.isDefault(userId, addressId);
         if (wasDefault == null) return false;
-        addressRepository.clearCartAddress(userId, addressId); // 장바구니 선택 배송지면 먼저 해제
         if (!addressRepository.deleteAddress(addressId)) return false;
-        // 기본 배송지를 삭제했다면 남은 배송지 중 하나를 기본으로 승격 → 기본 배송지 1개 유지
         if (wasDefault) addressRepository.promoteDefault(userId);
         return true;
     }
-} 
+}
