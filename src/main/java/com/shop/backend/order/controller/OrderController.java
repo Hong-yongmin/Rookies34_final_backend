@@ -86,5 +86,6 @@ public class OrderController {
         if (!userChecker.isUser(id)){
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
         }
+        return ResponseEntity.ok(orderService.cancelOrder(order_id));
     }
 }

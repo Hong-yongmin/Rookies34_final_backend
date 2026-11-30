@@ -28,7 +28,7 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserInfoResponse> myInfo(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id){
-        if (!userChecker.isUser(id) || !adminChecker.isAdmin(id)){
+        if (!userChecker.isUser(id) && !adminChecker.isAdmin(id)){
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
         }
         return ResponseEntity.status(HttpStatus.OK).body(userService.getUserInfo(id));
