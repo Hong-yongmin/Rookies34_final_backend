@@ -49,7 +49,7 @@ public class ReviewImageStorage {
                     }
                 }
             });
-            return contextPath + URL_PREFIX + target.getFileName();
+            return URL_PREFIX + target.getFileName();
         } catch (IOException | RuntimeException e) {
             if (target != null) {
                 delete(target);
