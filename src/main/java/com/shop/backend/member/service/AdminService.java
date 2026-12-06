@@ -13,7 +13,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminService {
     private final AdminRepository adminRepository;
-    private final JwtUtil jwtUtil;
+    private final UserService userService;
+    private final SellerService sellerService;
 
     public AdminMemberListResponse getMembers(String keyword, String role, String status, Integer page){
         List<AdminMemberInfo> users = new ArrayList<>();
@@ -29,6 +30,14 @@ public class AdminService {
                 .num(users.size())
                 .users(users)
                 .build();
+    }
+
+    public UserInfoResponse getUserInfo(String user_id){
+        return userService.getUserInfo(user_id);
+    }
+
+    public SellerInfoResponse getSellerInfo(String seller_id){
+        return sellerService.getSellerInfo(seller_id);
     }
 
     public MemberResponse changeUserStatus(String id, UserStatusRequest req){

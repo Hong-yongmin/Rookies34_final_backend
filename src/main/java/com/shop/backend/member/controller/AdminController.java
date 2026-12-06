@@ -31,6 +31,26 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.getMembers(keyword, role, status, page));
     }
 
+    @GetMapping("/users/{userId}")
+    public ResponseEntity<UserInfoResponse> getUserInfo(
+            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+            @PathVariable("userId") String user_id){
+        if (!adminChecker.isAdmin(id)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
+        }
+        return ResponseEntity.ok(adminService.getUserInfo(user_id));
+    }
+
+    @GetMapping("/sellers/{sellerId}")
+    public ResponseEntity<SellerInfoResponse> getSellerInfo(
+            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+            @PathVariable("sellerId") String seller_id){
+        if (!adminChecker.isAdmin(id)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
+        }
+        return ResponseEntity.ok(adminService.getSellerInfo(seller_id));
+    }
+
     @PatchMapping("/users/{userId}/status")
     public ResponseEntity<MemberResponse> changeUserStatus(
             @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
