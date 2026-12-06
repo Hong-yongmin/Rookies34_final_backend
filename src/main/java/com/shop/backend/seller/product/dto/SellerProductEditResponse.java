@@ -25,17 +25,13 @@ public record SellerProductEditResponse(String code, @JsonUnwrapped Product fiel
         public Product(ProductDetailResponse detail, String contextPath) {
             this(detail.getProduct_id(), detail.getName(), detail.getCategory_id(), detail.getPrice(),
                     detail.getDiscount_rate(), detail.getStock(), detail.getStorage_type(), detail.getOrigin(),
-                    detail.getDescription(), imageUrl(detail.getThumbnail(), contextPath),
-                    detail.getDetail_images().stream().map(url -> imageUrl(url, contextPath)).toList());
+                    detail.getDescription(), detail.getThumbnail(),
+                    detail.getDetail_images());
         }
 
         @JsonProperty("thumbnail_url")
         public String thumbnailUrl() {
             return thumbnail;
-        }
-
-        private static String imageUrl(String url, String contextPath) {
-            return url != null && url.startsWith("/uploads/products/") ? contextPath + url : url;
         }
     }
 }

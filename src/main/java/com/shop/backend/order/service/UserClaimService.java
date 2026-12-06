@@ -48,7 +48,7 @@ public class UserClaimService {
 
             if(!userClaimRepository.updateOrderItemStatus(order_item_id)) return no();
 
-            String dir = "%s/claim-image".formatted(user_id);
+            String dir = "claim/%s".formatted(user_id);
             String path;
             List<MultipartFile> files = req.getPhoto_files();
 

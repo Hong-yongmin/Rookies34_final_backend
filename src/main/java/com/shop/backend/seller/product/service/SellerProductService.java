@@ -36,7 +36,7 @@ public class SellerProductService {
     private final ProductRepository productRepository;
 
     // 상품 이미지 저장 절대경로 (properties 없으면 기본값 사용)
-    @Value("${file.product-upload-dir:/var/shop/uploads/products}")
+    @Value("${file.product-upload-dir}")
     private String productUploadDir;
 
     // 내 상품 목록 조회 (S-11)
@@ -136,7 +136,7 @@ public class SellerProductService {
                     }
                 }
             });
-            return contextPath + "/uploads/products/" + filename;
+            return "/uploads/products/" + filename;
         } catch (IOException e) {
             deleteUpload(target);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "상품 이미지를 저장할 수 없습니다.", e);
