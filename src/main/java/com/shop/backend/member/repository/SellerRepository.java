@@ -23,7 +23,7 @@ public class SellerRepository {
         String sql = "SELECT seller_id FROM seller WHERE seller_id='%s' AND password='%s'".formatted(id, password);
         List<String> result = jdbcTemplate.query(
                 sql,
-                (rs, rowNum) -> rs.getString("user_id"));
+                (rs, rowNum) -> rs.getString("seller_id"));
 
         return result.isEmpty() ? null : result.get(0);
     }

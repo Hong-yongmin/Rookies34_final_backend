@@ -22,7 +22,7 @@ public class AdminRepository {
         String sql = "SELECT admin_id FROM admin WHERE admin_id='%s' AND password='%s'".formatted(id, password);
         List<String> result = jdbcTemplate.query(
                 sql,
-                (rs, rowNum) -> rs.getString("user_id"));
+                (rs, rowNum) -> rs.getString("admin_id"));
 
         return result.isEmpty() ? null : result.get(0);
     }
