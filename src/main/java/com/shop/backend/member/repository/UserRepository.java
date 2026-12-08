@@ -16,12 +16,12 @@ public class UserRepository {
     private final AddressRepository addressRepository;
     private final CommonFunction cf;
 
-    public Boolean loginUser(String id, String password){
+    public String loginUser(String id, String password){
         /*
          * 일반 사용자 로그인
          */
-        String sql = "SELECT 1 FROM user WHERE user_id='%s' AND password='%s'".formatted(id, password);
-        return !jdbcTemplate.queryForList(sql).isEmpty();
+        String sql = "SELECT user_id FROM user WHERE user_id='%s' AND password='%s'".formatted(id, password);
+        return jdbcTemplate.queryForObject(sql, String.class);
     }
 
     public Boolean checkUserId(String id){

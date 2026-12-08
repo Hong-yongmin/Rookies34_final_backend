@@ -14,12 +14,12 @@ public class SellerRepository {
     private final CommonFunction cf;
     private static Double DEFAULT_RATE = 0.05;
 
-    public Boolean loginSeller(String id, String password){
+    public String loginSeller(String id, String password){
         /*
          * 판매자 로그인
          */
-        String sql = "SELECT 1 FROM seller WHERE seller_id='%s' AND password='%s'".formatted(id, password);
-        return !jdbcTemplate.queryForList(sql).isEmpty();
+        String sql = "SELECT seller_id FROM seller WHERE seller_id='%s' AND password='%s'".formatted(id, password);
+        return jdbcTemplate.queryForObject(sql, String.class);
     }
 
     public Boolean checkSellerId(String id){

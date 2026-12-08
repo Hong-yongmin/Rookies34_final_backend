@@ -15,12 +15,12 @@ public class AdminRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public Boolean loginAdmin(String id, String password){
+    public String loginAdmin(String id, String password){
         /*
          * 관리자 로그인
          */
-        String sql = "SELECT 1 FROM admin WHERE admin_id='%s' AND password='%s'".formatted(id, password);
-        return !jdbcTemplate.queryForList(sql).isEmpty();
+        String sql = "SELECT admin_id FROM admin WHERE admin_id='%s' AND password='%s'".formatted(id, password);
+        return jdbcTemplate.queryForObject(sql, String.class);
     }
 
     public List<AdminMemberInfo> getUsersInfo(String keyword, String status, Integer page){

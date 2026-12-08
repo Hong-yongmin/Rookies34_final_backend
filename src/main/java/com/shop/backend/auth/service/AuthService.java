@@ -24,25 +24,27 @@ public class AuthService {
     private final AuthRepository authRepository;
 
     public LoginResponse login(LoginRequest req){
-        if( userRepository.loginUser(req.getLogin_id(), req.getPassword())){
+        String id;
+        if( (id = userRepository.loginUser(req.getLogin_id(), req.getPassword())) != null){
             return LoginResponse.builder()
                     .code("user")
-                    .token(jwtUtil.generateToken(req.getLogin_id())).build();
+                    .token(jwtUtil.generateToken(id)).build();
         }
-        else if( sellerRepository.loginSeller(req.getLogin_id(), req.getPassword())){
+        else if( (id = sellerRepository.loginSeller(req.getLogin_id(), req.getPassword())) != null){
             return LoginResponse.builder()
                     .code("seller")
-                    .token(jwtUtil.generateToken(req.getLogin_id())).build();
+                    .token(jwtUtil.generateToken(id)).build();
         }
         return LoginResponse.builder()
                 .code("no").build();
     }
 
     public LoginResponse loginAdmin(LoginRequest req){
-        if( adminRepository.loginAdmin(req.getLogin_id(), req.getPassword())){
+        String id;
+        if( (id = adminRepository.loginAdmin(req.getLogin_id(), req.getPassword())) != null){
             return LoginResponse.builder()
                     .code("admin")
-                    .token(jwtUtil.generateToken(req.getLogin_id())).build();
+                    .token(jwtUtil.generateToken(id)).build();
         }
         return LoginResponse.builder()
                 .code("no").build();
