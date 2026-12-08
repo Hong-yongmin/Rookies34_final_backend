@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 @RequiredArgsConstructor
 public class UserRepository {
@@ -21,7 +23,11 @@ public class UserRepository {
          * 일반 사용자 로그인
          */
         String sql = "SELECT user_id FROM user WHERE user_id='%s' AND password='%s'".formatted(id, password);
-        return jdbcTemplate.queryForObject(sql, String.class);
+        List<String> result = jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> rs.getString("user_id"));
+
+        return result.isEmpty() ? null : result.get(0);
     }
 
     public Boolean checkUserId(String id){

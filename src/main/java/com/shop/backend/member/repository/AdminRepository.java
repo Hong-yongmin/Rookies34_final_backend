@@ -20,7 +20,11 @@ public class AdminRepository {
          * 관리자 로그인
          */
         String sql = "SELECT admin_id FROM admin WHERE admin_id='%s' AND password='%s'".formatted(id, password);
-        return jdbcTemplate.queryForObject(sql, String.class);
+        List<String> result = jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> rs.getString("user_id"));
+
+        return result.isEmpty() ? null : result.get(0);
     }
 
     public List<AdminMemberInfo> getUsersInfo(String keyword, String status, Integer page){

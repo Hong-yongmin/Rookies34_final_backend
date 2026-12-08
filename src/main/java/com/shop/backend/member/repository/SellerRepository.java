@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 @RequiredArgsConstructor
 public class SellerRepository {
@@ -19,7 +21,11 @@ public class SellerRepository {
          * 판매자 로그인
          */
         String sql = "SELECT seller_id FROM seller WHERE seller_id='%s' AND password='%s'".formatted(id, password);
-        return jdbcTemplate.queryForObject(sql, String.class);
+        List<String> result = jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> rs.getString("user_id"));
+
+        return result.isEmpty() ? null : result.get(0);
     }
 
     public Boolean checkSellerId(String id){
