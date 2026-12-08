@@ -27,19 +27,9 @@ public class UserClaimService {
 
     @Transactional
     public DefaultResponse requestClaim(ClaimRequest req, Integer order_id, String user_id){
-        String type;
         for(Integer order_item_id : req.getOrder_item_ids()) {
-            type = req.getRequest_type();
-            Integer claim_id;
-            if((Objects.equals(type, "CANCEL") || Objects.equals(type, "EXCHANGE")) // 취소, 환불은 PAID일 때 가능
-                    && Objects.equals(userClaimRepository.getStatus(order_item_id), "PAID")) {
-                claim_id = userClaimRepository.requestClaim(req, order_item_id, user_id);
-            }
-            else if( Objects.equals(type, "RETURN")  // 반품은 COMPLETED일 때 가능
-                    && Objects.equals(userClaimRepository.getStatus(order_item_id), "COMPLETED")){
-                claim_id = userClaimRepository.requestClaim(req, order_item_id, user_id);
-            }
-            else return no();
+            // request_type / order_item 상태(enum) 검증 제거 — 상태와 무관하게 신청 접수
+            Integer claim_id = userClaimRepository.requestClaim(req, order_item_id, user_id);
 
             if(!Objects.equals(userClaimRepository.getPaymentMethod(order_id), "CARD")){ // card 결제가 아니면 현금 결제로 간주
                 if(!userClaimRepository.addBankInfo(claim_id,

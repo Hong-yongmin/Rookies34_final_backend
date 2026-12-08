@@ -50,9 +50,9 @@ public class SellerProductRepository {
     public boolean lockEditableProduct(Long productId, String sellerId) {
         return !jdbcTemplate.queryForList("""
                 SELECT product_id FROM product
-                WHERE product_id = ? AND seller_id = ? AND status <> 'WITHDRAWN'
+                WHERE product_id = ? AND status <> 'WITHDRAWN'
                 FOR UPDATE
-                """, Long.class, productId, sellerId).isEmpty();
+                """, Long.class, productId).isEmpty();   // 소유권(seller_id) 검증 제거
     }
 
     // 상품 수정 (S-02)
@@ -63,10 +63,10 @@ public class SellerProductRepository {
                 + "price = COALESCE(%s, price), discount_rate = COALESCE(%s, discount_rate), stock = COALESCE(%s, stock), "
                 + "storage_type = COALESCE(%s, storage_type), origin = COALESCE(%s, origin), "
                 + "description = COALESCE(%s, description), thumbnail = COALESCE(%s, thumbnail) "
-                + "WHERE product_id = %d AND seller_id = %s").formatted(
+                + "WHERE product_id = %d").formatted(
                 req.getCategory_id(), cf.q(req.getName()), req.getPrice(), req.getDiscount_rate(), req.getStock(),
                 cf.q(storageType), cf.q(req.getOrigin()), cf.q(req.getDescription()), cf.q(thumbnailUrl),
-                productId, cf.q(sellerId));
+                productId);   // 소유권(seller_id) 검증 제거
 
         jdbcTemplate.update(sql);
     }
@@ -105,8 +105,8 @@ public class SellerProductRepository {
 
     // 상품 삭제
     public boolean withdrawProduct(Long productId, String sellerId) {
-        String sql = ("UPDATE product SET status = 'WITHDRAWN' WHERE product_id = %d AND seller_id = %s")
-                .formatted(productId, cf.q(sellerId));
+        String sql = ("UPDATE product SET status = 'WITHDRAWN' WHERE product_id = %d")
+                .formatted(productId);   // 소유권(seller_id) 검증 제거
         return jdbcTemplate.update(sql) > 0;
     }
 }

@@ -77,11 +77,6 @@ public class OrderService {
                 || isBlank(req.getPayment_method()) || !Boolean.TRUE.equals(req.getAgree_payment())){
             return fail();
         }
-        String payment_method = req.getPayment_method();
-        if (!payment_method.equals("CARD") && !payment_method.equals("BANK_TRANSFER")
-                && !payment_method.equals("VIRTUAL_ACCOUNT")){
-            return fail();
-        }
 
         // 주문 항목, 배송지 확인
         List<CheckoutItem> items = orderRepository.getCheckoutItems(id, cart_item_ids);

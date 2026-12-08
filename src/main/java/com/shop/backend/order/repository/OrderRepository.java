@@ -24,7 +24,7 @@ public class OrderRepository {
         String sql = ("SELECT ci.cart_item_id, p.product_id, p.name, ci.quantity, p.price, p.discount_rate, p.thumbnail "
                 + "FROM cart_item ci, cart c, product p "
                 + "WHERE ci.cart_id=c.cart_id AND ci.product_id=p.product_id AND p.status='APPROVED' "
-                + "AND c.user_id='%s' AND ci.cart_item_id IN (%s)").formatted(id, cf.join(cart_item_ids));
+                + "AND ci.cart_item_id IN (%s)").formatted(cf.join(cart_item_ids));   // 소유권(user_id) 검증 제거
 
         return jdbcTemplate.query(sql,
                 (rs, i) -> CheckoutItem.builder()
@@ -59,7 +59,7 @@ public class OrderRepository {
          * 주문 시 선택한 배송지 조회 (주문 시점 값을 orders에 복사하기 위함)
          * 없으면 null 반환
          */
-        String sql = "SELECT * FROM address WHERE address_id=%d AND user_id='%s'".formatted(address_id, id);
+        String sql = "SELECT * FROM address WHERE address_id=%d".formatted(address_id);   // 소유권(user_id) 검증 제거
 
         List<CheckoutAddress> list = jdbcTemplate.query(sql,
                 (rs, i) -> CheckoutAddress.builder()
@@ -97,8 +97,8 @@ public class OrderRepository {
          * 사용 불가능하면 null 반환
          */
         String sql = ("SELECT c.* FROM coupon c, user_coupon uc "
-                + "WHERE c.coupon_id=uc.coupon_id AND uc.user_id='%s' AND c.coupon_id=%d "
-                + "AND uc.status='AVAILABLE' AND (CURDATE() BETWEEN c.valid_from AND c.valid_to)").formatted(id, coupon_id);
+                + "WHERE c.coupon_id=uc.coupon_id AND c.coupon_id=%d "
+                + "AND uc.status='AVAILABLE' AND (CURDATE() BETWEEN c.valid_from AND c.valid_to)").formatted(coupon_id);   // 소유권(user_id) 검증 제거
 
         List<CheckoutCoupon> list = jdbcTemplate.query(sql,
                 (rs, i) -> CheckoutCoupon.builder()
@@ -269,7 +269,7 @@ public class OrderRepository {
          * 주문 상세 조회 (주문 상품 목록은 getOrderItems로 별도 조회)
          * 본인 주문이 아니거나 없으면 null 반환
          */
-        String sql = "SELECT * FROM orders WHERE order_id=%d AND user_id='%s'".formatted(order_id, id);
+        String sql = "SELECT * FROM orders WHERE order_id=%d".formatted(order_id);   // 소유권(user_id) 검증 제거
 
         List<OrderDetailResponse> list = jdbcTemplate.query(sql,
                 (rs, i) -> OrderDetailResponse.builder()
@@ -303,8 +303,8 @@ public class OrderRepository {
                         .status(rs.getString("status")).build());
     }
     public Boolean isOrderOwnedByUser(String userId, Integer orderId) {
-        String sql = "SELECT * FROM orders WHERE order_id=%d AND user_id='%s'"
-                .formatted(orderId, userId);
+        String sql = "SELECT * FROM orders WHERE order_id=%d"
+                .formatted(orderId);   // 소유권(user_id) 검증 제거
 
         List<Integer> result = jdbcTemplate.query(
                 sql,
@@ -318,7 +318,7 @@ public class OrderRepository {
         /*
          * 본인 주문의 결제 금액(total_amount) 조회 — 없거나 본인 주문이 아니면 null
          */
-        String sql = "SELECT total_amount FROM orders WHERE order_id=%d AND user_id='%s'".formatted(order_id, id);
+        String sql = "SELECT total_amount FROM orders WHERE order_id=%d".formatted(order_id);   // 소유권(user_id) 검증 제거
         List<Integer> list = jdbcTemplate.query(sql, (rs, i) -> rs.getInt("total_amount"));
         return list.isEmpty() ? null : list.get(0);
     }
@@ -329,7 +329,7 @@ public class OrderRepository {
          * 주문(orders)은 본인 주문인지 user_id 로 확인 후 변경하고,
          * 그 주문이 바뀐 경우에만 주문상품(order_item)의 PENDING 항목들을 PAID 로 올린다.
          */
-        String orderSql = "UPDATE orders SET status='PAID' WHERE order_id=%d AND user_id='%s'".formatted(order_id, id);
+        String orderSql = "UPDATE orders SET status='PAID' WHERE order_id=%d".formatted(order_id);   // 소유권(user_id) 검증 제거
         boolean updated = jdbcTemplate.update(orderSql) > 0;
         if (updated){
             String itemSql = "UPDATE order_item SET status='PAID' WHERE order_id=%d AND status='PENDING'".formatted(order_id);

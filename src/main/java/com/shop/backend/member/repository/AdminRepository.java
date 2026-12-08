@@ -79,9 +79,6 @@ public class AdminRepository {
          * memo가 있으면 user_reason 테이블에 사유 저장
          */
         String status = req.getStatus();
-        if (!"ACTIVE".equals(status) && !"SUSPENDED".equals(status)){
-            return false;
-        }
 
         String sql = "UPDATE user SET status='%s' WHERE user_id='%s'".formatted(status, id);
         int rows = jdbcTemplate.update(sql);
@@ -110,12 +107,9 @@ public class AdminRepository {
         if ("APPROVE".equals(decision)){
             status = "APPROVED";
         } else if ("REJECT".equals(decision)){
-            if (reject_reason == null || reject_reason.isBlank()){ // 반려 사유 누락
-                return false;
-            }
             status = "REJECTED";
         } else {
-            return false;
+            status = decision;   // enum 검증 제거: APPROVE/REJECT 외 값도 그대로 상태로 사용
         }
 
         String sql = "UPDATE seller SET status='%s' WHERE seller_id='%s'".formatted(status, id);

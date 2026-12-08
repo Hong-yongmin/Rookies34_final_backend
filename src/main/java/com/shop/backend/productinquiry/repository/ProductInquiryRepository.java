@@ -68,7 +68,7 @@ public class ProductInquiryRepository {
         String sql = "SELECT i.inquiry_id, i.product_id, p.name AS product_name, "
                 + "i.title, i.content, i.is_secret, i.answer, i.answered_at, i.created_at "
                 + "FROM product_inquiry i, product p "
-                + "WHERE i.product_id = p.product_id AND i.inquiry_id = ? AND i.user_id = ?";
+                + "WHERE i.product_id = p.product_id AND i.inquiry_id = ?";   // 소유권(user_id) 검증 제거
 
         List<MyInquiryDetailResponse> list = jdbcTemplate.query(sql, (rs, i) ->
                 MyInquiryDetailResponse.builder()
@@ -82,7 +82,7 @@ public class ProductInquiryRepository {
                         .answer(rs.getString("answer"))
                         .answered_at(rs.getString("answered_at"))
                         .created_at(rs.getString("created_at"))
-                        .build(), inquiryId, userId);
+                        .build(), inquiryId);
 
         return list.isEmpty() ? null : list.get(0);
     }

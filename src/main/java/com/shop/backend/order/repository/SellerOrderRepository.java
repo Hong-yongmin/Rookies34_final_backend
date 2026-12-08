@@ -66,7 +66,7 @@ public class SellerOrderRepository {
         if (req.getTracking_no() != null && !req.getTracking_no().isBlank()){
             sql += ", status='COMPLETED' ";
         }
-        sql += "WHERE order_item_id=%d AND seller_id='%s'".formatted(order_item_id, id);
+        sql += "WHERE order_item_id=%d".formatted(order_item_id);   // 소유권(seller_id) 검증 제거
         int rows = jdbcTemplate.update(sql);
         return rows > 0;
     }
@@ -78,7 +78,7 @@ public class SellerOrderRepository {
          * 쿼리 실행 성공 시 true 반환
          */
         String sql = ("UPDATE order_item SET status='CANCELED', cancel_reason='%s' "
-                + "WHERE order_item_id=%d AND seller_id='%s' AND status<>'CANCELED'").formatted(reason, order_item_id, id);
+                + "WHERE order_item_id=%d AND status<>'CANCELED'").formatted(reason, order_item_id);   // 소유권(seller_id) 검증 제거
         int rows = jdbcTemplate.update(sql);
         return rows > 0;
     }

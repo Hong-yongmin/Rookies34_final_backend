@@ -129,7 +129,7 @@ public class ProductRepository {
     }
 
     public ProductDetailResponse getSellerDetail(Long productId, String sellerId) {
-        return queryDetail("product_id = ? AND seller_id = ? AND status <> 'WITHDRAWN'", productId, sellerId);
+        return queryDetail("product_id = ? AND status <> 'WITHDRAWN'", productId);   // 소유권(seller_id) 검증 제거
     }
 
     private ProductDetailResponse queryDetail(String condition, Object... args) {
