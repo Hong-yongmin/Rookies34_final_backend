@@ -1,4 +1,3 @@
-
 package com.shop.backend.review.service;
 
 import com.shop.backend.review.repository.ReviewRepository;
@@ -26,6 +25,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * [실습용 취약 코드]
+ * repository 들이 문자열 조립 방식으로 바뀐 데 맞춰 호출부 시그니처를 조정한 버전.
+ */
 @Service
 @RequiredArgsConstructor
 public class ReviewService {
@@ -44,7 +47,7 @@ public class ReviewService {
         List<Integer> reviewIds = rows.stream().map(ReviewCreateRepository.WrittenReviewRow::reviewId).toList();
         Map<Integer, List<String>> images = reviewIds.isEmpty() ? Map.of()
                 : reviewImageRepository.findByReviewIds(reviewIds).stream().collect(Collectors.groupingBy(
-                        ReviewImage::getReview_id, Collectors.mapping(ReviewImage::getUrl, Collectors.toList())));
+                ReviewImage::getReview_id, Collectors.mapping(ReviewImage::getUrl, Collectors.toList())));
         List<WrittenReviewItem> reviews = rows.stream()
                 .map(row -> new WrittenReviewItem(
                         row.reviewId(), row.productId(), row.productName(), row.rating(),
@@ -63,16 +66,16 @@ public class ReviewService {
         );
     }
 
-    // 상품 후기 조회
-    public Page<Review> getReviewsByProductId(Integer productId, int page) {
+    // [변경] productId: Integer → String
+    public Page<Review> getReviewsByProductId(String productId, int page) {
         PageRequest pageable = PageRequest.of(
                 page, 10, Sort.by(Sort.Direction.DESC, "created_at")
         );
         return reviewRepository.findReviewsByProductId(productId, pageable);
     }
 
-    // 상품 후기 목록
-    public ReviewPageResponseDto getReviewItems(Integer productId, int page) {
+    // [변경] productId: Integer → String
+    public ReviewPageResponseDto getReviewItems(String productId, int page) {
         Page<Review> reviews = getReviewsByProductId(productId, page);
 
         List<ReviewItemDto> reviewItems = reviews.getContent().stream()
@@ -94,7 +97,6 @@ public class ReviewService {
         );
     }
 
-    // 후기 이미지 조회
     public List<String> getReviewImages(Integer reviewId) {
         List<ReviewImage> images =
                 reviewImageRepository.findByReviewIds(List.of(reviewId));
@@ -104,9 +106,7 @@ public class ReviewService {
                 .toList();
     }
 
-    // 주문 상품 및 주문자 검증
     public void validateOrderItem(Integer orderItemId, String userId) {
-
         Map<String, Object> orderItem =
                 reviewCreateRepository.findOrderItem(orderItemId);
 
@@ -117,9 +117,8 @@ public class ReviewService {
         }
     }
 
-    // 중복 후기 검증
-    public void validateDuplicateReview(Integer orderItemId) {
-
+    // [변경] orderItemId: Integer → String
+    public void validateDuplicateReview(String orderItemId) {
         if (reviewRepository.existsByOrderItemId(orderItemId)) {
             throw new IllegalArgumentException(
                     "이미 리뷰를 작성한 상품입니다."
@@ -127,15 +126,12 @@ public class ReviewService {
         }
     }
 
-    // 후기 입력값 검증
     public void validateReviewContent(Integer rating, String content) {
-
         if (rating == null || rating < 1 || rating > 5) {
             throw new IllegalArgumentException(
                     "별점은 1점부터 5점까지 입력할 수 있습니다."
             );
         }
-
         if (content == null
                 || content.trim().length() < 10
                 || content.length() > 1000) {
@@ -145,7 +141,6 @@ public class ReviewService {
         }
     }
 
-    // 후기 저장
     public Review createReview(
             ReviewCreateRequest request,
             String userId,
@@ -164,7 +159,6 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-    // 후기 작성 전체 처리
     @Transactional
     public Review createReviewWithValidation(
             ReviewCreateRequest request,
@@ -172,13 +166,11 @@ public class ReviewService {
             String contextPath
     ) {
         try {
-            // 1. 주문 상품 조회
             Map<String, Object> orderItem =
                     reviewCreateRepository.findOrderItem(
                             request.getOrder_item_id()
                     );
 
-            // 2. 본인 주문인지 확인
             if (!orderItem.get("user_id").toString().equals(userId)) {
                 throw new IllegalArgumentException(
                         "본인이 구매한 상품만 리뷰를 작성할 수 있습니다."
@@ -189,16 +181,14 @@ public class ReviewService {
                 throw new IllegalArgumentException("배송 완료된 상품만 후기를 작성할 수 있습니다.");
             }
 
-            // 3. 중복 후기 확인
-            validateDuplicateReview(request.getOrder_item_id());
+            // [변경] String.valueOf 로 String 시그니처에 맞춤
+            validateDuplicateReview(String.valueOf(request.getOrder_item_id()));
 
-            // 4. 별점 및 후기 내용 검증
             validateReviewContent(
                     request.getRating(),
                     request.getContent()
             );
 
-            // 5. 후기 저장
             Review review = createReview(request, userId, orderItem);
             if (request.getImages() != null) {
                 var images = request.getImages().stream()

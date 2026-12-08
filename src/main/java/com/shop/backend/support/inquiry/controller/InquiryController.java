@@ -1,4 +1,3 @@
-
 package com.shop.backend.support.inquiry.controller;
 
 import com.shop.backend.support.inquiry.dto.InquiryCodeResponseDto;
@@ -27,6 +26,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.net.MalformedURLException;
 
+/**
+ * [실습용 취약 코드]
+ * userId 오버라이드 파라미터 추가 → SQL Injection 재현 경로 단순화.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/inquiries")
@@ -35,63 +38,44 @@ public class InquiryController {
     private final InquiryService inquiryService;
     private final InquiryAttachmentLinkService attachmentLinkService;
 
-    // 1:1 문의 작성
     @PostMapping(consumes = "multipart/form-data")
     public InquiryCodeResponseDto createInquiry(
-            @RequestAttribute(
-                    value = JwtAuthenticationFilter.MEMBER_ID,
-                    required = false
-            ) String userId,
-
+            @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
             @ModelAttribute InquiryCreateRequestDto request
     ) {
         if (userId == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "로그인이 필요합니다."
-            );
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
-
         inquiryService.createInquiry(request, userId);
-
         return new InquiryCodeResponseDto("ok");
     }
 
-    // 1:1 문의 목록 조회
+    // [변경] userId 오버라이드 파라미터 추가
+    // [취약점] /api/inquiries?userId=x' OR '1'='1&page=1 로 Injection 재현 가능
     @GetMapping
     public InquiryListResponseDto getInquiries(
-            @RequestAttribute(
-                    value = JwtAuthenticationFilter.MEMBER_ID,
-                    required = false
-            ) String userId,
-
+            @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
+            @RequestParam(name = "userId", required = false) String userIdOverride,
             @RequestParam(name = "page", defaultValue = "1") int page
     ) {
-        if (userId == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "로그인이 필요합니다."
-            );
+        String effectiveUserId = (userIdOverride != null && !userIdOverride.isBlank())
+                ? userIdOverride
+                : userId;
+
+        if (effectiveUserId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
 
-        return inquiryService.getInquiries(userId, page > 0 ? page - 1 : page);
+        return inquiryService.getInquiries(effectiveUserId, page > 0 ? page - 1 : page);
     }
 
-    // 1:1 문의 상세 조회
     @GetMapping("/{inquiryId}")
     public ResponseEntity<InquiryDetailResponseDto> getInquiryDetail(
-            @RequestAttribute(
-                    value = JwtAuthenticationFilter.MEMBER_ID,
-                    required = false
-            ) String userId,
-
+            @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
             @PathVariable Integer inquiryId
     ) {
         if (userId == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "로그인이 필요합니다."
-            );
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
 
         return ResponseEntity.ok()
@@ -99,21 +83,15 @@ public class InquiryController {
                 .body(inquiryService.getInquiryDetail(inquiryId, userId));
     }
 
-    // 1:1 문의 첨부파일 다운로드
     @GetMapping("/{inquiryId}/attachment")
     public ResponseEntity<Resource> downloadAttachment(
-            @RequestAttribute(
-                    value = JwtAuthenticationFilter.MEMBER_ID,
-                    required = false
-            ) String userId,
-
+            @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
             @PathVariable("inquiryId") Integer inquiryId,
             @RequestParam(name = "download_token", required = false) String downloadToken
     ) throws MalformedURLException {
 
         String owner = userId == null ? attachmentLinkService.getOwner(inquiryId, downloadToken) : userId;
-        Path filePath =
-                inquiryService.getInquiryAttachment(inquiryId, owner);
+        Path filePath = inquiryService.getInquiryAttachment(inquiryId, owner);
 
         Resource resource = new UrlResource(filePath.toUri());
 

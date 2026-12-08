@@ -1,4 +1,3 @@
-
 package com.shop.backend.review.controller;
 
 import com.shop.backend.review.dto.ReviewPageResponseDto;
@@ -18,25 +17,29 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
-
-@RestController // 아래 클래스가 Rest API 요청을 처리함
-@RequiredArgsConstructor // final 필드를 생성자로 주입
+/**
+ * [실습용 취약 코드]
+ * getReviews 의 productId 를 Integer → String 으로 변경.
+ */
+@RestController
+@RequiredArgsConstructor
 @RequestMapping("/api")
 public class ReviewController {
 
     private final ReviewService reviewService;
     private final JwtUtil jwtUtil;
-    // 후기 조회에 필요한 실제 작업을 ReviewService에 맡기기 위해 객체 주입
-    @GetMapping("/products/{productId}/reviews")
-    // GET /api/products/1/reviews 요청이 들어오면 {productId}에 해당하는 1을 가져옴.
-    public ReviewPageResponseDto getReviews(
-            @PathVariable("productId") Integer productId,
-            @RequestParam(name = "page", defaultValue = "1") int page
 
+    // [변경] @PathVariable("productId") Integer → String
+    // [취약점] 경로 변수 productId 가 검증 없이 SQL 문자열로 삽입됨.
+    // 공격 예시: GET /api/products/1%20OR%201=1/reviews
+    @GetMapping("/products/{productId}/reviews")
+    public ReviewPageResponseDto getReviews(
+            @PathVariable("productId") String productId,
+            @RequestParam(name = "page", defaultValue = "1") int page
     ) {
         return reviewService.getReviewItems(productId, page > 0 ? page - 1 : page);
-        // 조회된 후기 목록 반환
     }
+
     @GetMapping("/me/reviews/writable")
     public Map<String, Object> getWritableReviews(
             @RequestAttribute(name = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
@@ -71,29 +74,21 @@ public class ReviewController {
             HttpServletRequest servletRequest
     ) {
         try {
-            // 1. Authorization 헤더 확인
             if (authorization == null || !authorization.startsWith("Bearer ")) {
                 throw new IllegalArgumentException("로그인이 필요합니다.");
             }
 
-            // 2. JWT 토큰 추출
             String token = authorization.substring(7);
-
-            // 3. JWT에서 로그인 사용자 ID 추출
             String userId = jwtUtil.extractClaims(token);
 
-            // 4. 후기 작성 처리
             reviewService.createReviewWithValidation(request, userId, servletRequest.getContextPath());
 
-            // 5. 성공 응답
             return ResponseEntity.ok(Map.of("code", "ok"));
 
         } catch (Exception e) {
-            // 실패 응답
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("code", "no"));
         }
     }
-
 }
