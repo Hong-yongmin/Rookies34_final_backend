@@ -59,14 +59,16 @@ public class SellerProductRepository {
     public void updateProduct(Long productId, String sellerId, SellerProductUpdateRequest req, String thumbnailUrl) {
         String storageType = req.getStorage_type() == null ? null : req.getStorage_type().name();
 
-        jdbcTemplate.update("""
-                UPDATE product SET category_id = COALESCE(?, category_id), name = COALESCE(?, name),
-                    price = COALESCE(?, price), discount_rate = COALESCE(?, discount_rate), stock = COALESCE(?, stock),
-                    storage_type = COALESCE(?, storage_type), origin = COALESCE(?, origin),
-                    description = COALESCE(?, description), thumbnail = COALESCE(?, thumbnail)
-                WHERE product_id = ? AND seller_id = ?
-                """, req.getCategory_id(), req.getName(), req.getPrice(), req.getDiscount_rate(), req.getStock(),
-                storageType, req.getOrigin(), req.getDescription(), thumbnailUrl, productId, sellerId);
+        String sql = ("UPDATE product SET category_id = COALESCE(%s, category_id), name = COALESCE(%s, name), "
+                + "price = COALESCE(%s, price), discount_rate = COALESCE(%s, discount_rate), stock = COALESCE(%s, stock), "
+                + "storage_type = COALESCE(%s, storage_type), origin = COALESCE(%s, origin), "
+                + "description = COALESCE(%s, description), thumbnail = COALESCE(%s, thumbnail) "
+                + "WHERE product_id = %d AND seller_id = %s").formatted(
+                req.getCategory_id(), cf.q(req.getName()), req.getPrice(), req.getDiscount_rate(), req.getStock(),
+                cf.q(storageType), cf.q(req.getOrigin()), cf.q(req.getDescription()), cf.q(thumbnailUrl),
+                productId, cf.q(sellerId));
+
+        jdbcTemplate.update(sql);
     }
 
     // 수정 시 기존 이미지 삭제 (S-02)
@@ -76,22 +78,17 @@ public class SellerProductRepository {
 
     // 내 상품 목록 (S-11)
     public List<SellerProductResponse> getMyProducts(String sellerId, String status, String keyword, int page) {
-        var args = new java.util.ArrayList<>();
-        args.add(sellerId);
         String sql = "SELECT product_id, name, price, discount_rate, stock, status, thumbnail, created_at "
-                + "FROM product WHERE seller_id = ? ";
+                + "FROM product WHERE seller_id = " + cf.q(sellerId) + " ";
         if (status == null || status.isBlank()) {
             sql += "AND status <> 'WITHDRAWN' ";
         } else {
-            sql += "AND status = ? ";
-            args.add(status);
+            sql += "AND status = " + cf.q(status) + " ";
         }
         if (keyword != null) {
-            sql += "AND name LIKE ? ";
-            args.add("%" + keyword + "%");
+            sql += "AND name LIKE '%" + keyword + "%' ";
         }
-        sql += "ORDER BY created_at DESC LIMIT 20 OFFSET ?";
-        args.add((Math.max(1, page) - 1L) * 20);
+        sql += "ORDER BY created_at DESC LIMIT 20 OFFSET " + ((Math.max(1, page) - 1L) * 20);
 
         return jdbcTemplate.query(sql, (rs, i) ->
                 SellerProductResponse.builder()
@@ -103,13 +100,13 @@ public class SellerProductRepository {
                         .status(rs.getString("status"))
                         .thumbnail(rs.getString("thumbnail"))
                         .created_at(rs.getString("created_at"))
-                        .build(), args.toArray());
+                        .build());
     }
 
     // 상품 삭제
     public boolean withdrawProduct(Long productId, String sellerId) {
-        return jdbcTemplate.update("""
-                UPDATE product SET status = 'WITHDRAWN' WHERE product_id = ? AND seller_id = ?
-                """, productId, sellerId) > 0;
+        String sql = ("UPDATE product SET status = 'WITHDRAWN' WHERE product_id = %d AND seller_id = %s")
+                .formatted(productId, cf.q(sellerId));
+        return jdbcTemplate.update(sql) > 0;
     }
 }
