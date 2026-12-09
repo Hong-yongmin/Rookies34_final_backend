@@ -16,8 +16,10 @@ public class ProductInquiryRepository {
 
     // 문의 작성 (U-25)
     public void insert(Long productId, String writer, String title, String content, boolean isSecret) {
-        String sql = "INSERT INTO product_inquiry (product_id, user_id, title, content, is_secret) VALUES (?, ?, ?, ?, ?)";
-        jdbcTemplate.update(sql, productId, writer, title, content, isSecret);
+        String sql = ("INSERT INTO product_inquiry (product_id, user_id, title, content, is_secret) "
+                + "VALUES (%d, '%s', '%s', '%s', %b)")
+                .formatted(productId, writer, title, content, isSecret);
+        jdbcTemplate.update(sql);
     }
 
     // 특정 상품의 문의 목록 (U-26)
