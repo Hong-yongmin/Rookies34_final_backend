@@ -42,11 +42,10 @@ public class ReviewImageRepository {
     @Transactional
     public void saveAll(List<ReviewImage> images) {
         for (ReviewImage image : images) {
-            if (image.getImage_id() == null) {
-                em.persist(image);
-            } else {
-                em.merge(image);
-            }
+            // 바인딩 제거 — 문자열 조립 INSERT
+            String sql = "INSERT INTO review_image (review_id, url) VALUES ("
+                    + image.getReview_id() + ", '" + image.getUrl() + "')";
+            jdbcTemplate.update(sql);
         }
     }
 }

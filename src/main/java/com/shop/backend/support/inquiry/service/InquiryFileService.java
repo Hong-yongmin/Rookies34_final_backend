@@ -31,39 +31,15 @@ public class InquiryFileService {
         if (file == null || file.isEmpty()) {
             return null;
         }
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("첨부파일은 5MB 이하만 가능합니다.");
-        }
-
+        // 파일 검증 제거 — 크기/확장자/경로 검증 없이 원본 파일명 그대로 저장
         String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || originalFilename.isBlank()) {
-            throw new IllegalArgumentException("파일명이 올바르지 않습니다.");
-        }
-
-        int dotIndex = originalFilename.lastIndexOf(".");
-        if (dotIndex < 0) {
-            throw new IllegalArgumentException("허용되지 않는 파일 형식입니다.");
-        }
-
-        String extension = originalFilename.substring(dotIndex + 1).toLowerCase();
-        if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new IllegalArgumentException("JPG, PNG, PDF 파일만 첨부할 수 있습니다.");
-        }
-
-        String savedFilename = UUID.randomUUID() + "." + extension;
-
         try {
             Path directory = Paths.get(uploadDir).toAbsolutePath().normalize();
             Files.createDirectories(directory);
-            Path target = directory.resolve(savedFilename).normalize();
-
-            // 업로드 시점 경로 검증은 유지 (UUID 파일명이라 사실상 무의미하지만 원본 유지)
-            if (!target.startsWith(directory)) {
-                throw new IllegalArgumentException("잘못된 파일 저장 경로입니다.");
-            }
+            Path target = directory.resolve(originalFilename);
 
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-            return savedFilename;
+            return originalFilename;
 
         } catch (IOException e) {
             throw new RuntimeException("첨부파일 저장에 실패했습니다.", e);

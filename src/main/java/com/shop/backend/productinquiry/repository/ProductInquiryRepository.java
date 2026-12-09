@@ -24,8 +24,9 @@ public class ProductInquiryRepository {
 
     // 특정 상품의 문의 목록 (U-26)
     public List<ProductInquiryResponse> getByProduct(Long productId, int page, String userId) {
-        String sql = "SELECT inquiry_id, title, user_id, created_at, is_secret, content, answer "
-                + "FROM product_inquiry WHERE product_id=? ORDER BY created_at DESC LIMIT 10 OFFSET ?";
+        String sql = ("SELECT inquiry_id, title, user_id, created_at, is_secret, content, answer "
+                + "FROM product_inquiry WHERE product_id=%d ORDER BY created_at DESC LIMIT 10 OFFSET %d")
+                .formatted(productId, (page - 1L) * 10);   // 바인딩 제거
 
         return jdbcTemplate.query(sql, (rs, i) -> {
             String writer = rs.getString("user_id");
@@ -42,16 +43,16 @@ public class ProductInquiryRepository {
                         .content(visible ? rs.getString("content") : "접근 권한이 없습니다.")
                         .answer(visible ? answer : null)
                         .build();
-        }, productId, (page - 1L) * 10);
+        });
     }
 
     // 내 문의 내역 (U-53) — 내가 쓴 문의 + 상품명 JOIN
     public List<MyInquiryResponse> getMyInquiries(String userId, int page) {
-        String sql = "SELECT i.inquiry_id, i.product_id, p.name AS product_name, "
+        String sql = ("SELECT i.inquiry_id, i.product_id, p.name AS product_name, "
                 + "i.title, i.is_secret, i.answer, i.created_at "
                 + "FROM product_inquiry i, product p "
-                + "WHERE i.product_id = p.product_id AND i.user_id = ? "
-                + "ORDER BY i.created_at DESC LIMIT 10 OFFSET ?";
+                + "WHERE i.product_id = p.product_id AND i.user_id = '%s' "
+                + "ORDER BY i.created_at DESC LIMIT 10 OFFSET %d").formatted(userId, (page - 1L) * 10);   // 바인딩 제거
 
         return jdbcTemplate.query(sql, (rs, i) ->
                 MyInquiryResponse.builder()
@@ -62,15 +63,15 @@ public class ProductInquiryRepository {
                         .is_secret(rs.getBoolean("is_secret"))
                         .is_answered(rs.getString("answer") != null)
                         .created_at(rs.getString("created_at"))
-                        .build(), userId, (page - 1L) * 10);
+                        .build());
     }
 
     // 내 문의 상세 (목록에서 클릭)
     public MyInquiryDetailResponse getMyInquiryDetail(Long inquiryId, String userId) {
-        String sql = "SELECT i.inquiry_id, i.product_id, p.name AS product_name, "
+        String sql = ("SELECT i.inquiry_id, i.product_id, p.name AS product_name, "
                 + "i.title, i.content, i.is_secret, i.answer, i.answered_at, i.created_at "
                 + "FROM product_inquiry i, product p "
-                + "WHERE i.product_id = p.product_id AND i.inquiry_id = ?";   // 소유권(user_id) 검증 제거
+                + "WHERE i.product_id = p.product_id AND i.inquiry_id = %d").formatted(inquiryId);   // 바인딩 제거
 
         List<MyInquiryDetailResponse> list = jdbcTemplate.query(sql, (rs, i) ->
                 MyInquiryDetailResponse.builder()
@@ -84,7 +85,7 @@ public class ProductInquiryRepository {
                         .answer(rs.getString("answer"))
                         .answered_at(rs.getString("answered_at"))
                         .created_at(rs.getString("created_at"))
-                        .build(), inquiryId);
+                        .build());
 
         return list.isEmpty() ? null : list.get(0);
     }

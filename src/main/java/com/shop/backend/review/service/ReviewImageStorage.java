@@ -30,14 +30,11 @@ public class ReviewImageStorage {
     }
 
     public String save(MultipartFile file, String contextPath) {
-        if (file.getSize() > MAX_IMAGE_BYTES) {
-            throw new IllegalArgumentException("후기 사진은 파일당 5MB 이하여야 합니다.");
-        }
+        // 파일 검증 제거 — 크기/이미지 타입 검증 없이 원본 파일명 그대로 저장
         Path target = null;
         try {
-            String extension = imageExtension(file);
             Files.createDirectories(directory);
-            target = Files.createFile(directory.resolve(UUID.randomUUID() + "." + extension));
+            target = directory.resolve(file.getOriginalFilename());
             file.transferTo(target);
 
             Path savedFile = target;
