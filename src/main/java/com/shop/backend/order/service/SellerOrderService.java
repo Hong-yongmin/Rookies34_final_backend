@@ -39,9 +39,9 @@ public class SellerOrderService {
 
     public OrderResponse cancelOrderItem(String id, Long order_item_id, SellerCancelRequest req){
         String reason = req.getReason();
-        if (!"OUT_OF_STOCK".equals(reason) && !"ETC".equals(reason)){
-            return no();
-        }
+//        if (!"OUT_OF_STOCK".equals(reason) && !"ETC".equals(reason)){
+//            return no();
+//        }
         if (sellerOrderRepository.cancelOrderItem(id, order_item_id, reason)){
             return ok();
         }
