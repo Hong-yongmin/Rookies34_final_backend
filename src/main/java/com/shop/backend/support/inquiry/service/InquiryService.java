@@ -58,7 +58,7 @@ public class InquiryService {
             throw new IllegalArgumentException("필수 입력값을 확인해 주세요.");
         }
 
-        if (request.getTitle().length() > 50) {
+        if (request.getTitle().length() > 200) { // 제목 글자 수 제한 50자 -> 200자
             throw new IllegalArgumentException("제목은 최대 50자까지 입력할 수 있습니다.");
         }
 
