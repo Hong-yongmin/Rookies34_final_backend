@@ -84,8 +84,8 @@ public class ProductInquiryController {
             @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String id,
             @PathVariable("inquiryId") Long inquiryId) {
 
-        if (!userChecker.isUser(id)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요");
+        if (!userChecker.isUser(id)) { // 로그인되어 있지 않다면
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인 필요"); // 권한 없음
         }
 
         MyInquiryDetailResponse inquiry = service.getDetail(inquiryId, id);
