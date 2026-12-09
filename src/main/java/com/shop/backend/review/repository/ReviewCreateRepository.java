@@ -46,7 +46,7 @@ public class ReviewCreateRepository {
                 WHERE r.user_id = '""" + userId + """
                 '
                 ORDER BY r.created_at DESC, r.review_id DESC
-                LIMIT """ + pageSize + " OFFSET " + offset;
+                """ + " LIMIT " + pageSize + " OFFSET " + offset;
         return jdbcTemplate.query(sql, (rs, row) -> new WrittenReviewRow(
                 rs.getInt("review_id"), rs.getInt("product_id"), rs.getString("product_name"),
                 rs.getInt("rating"), rs.getString("content"), rs.getString("created_at")
