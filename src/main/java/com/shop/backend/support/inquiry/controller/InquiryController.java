@@ -87,11 +87,11 @@ public class InquiryController {
     public ResponseEntity<Resource> downloadAttachment(
             @RequestAttribute(value = JwtAuthenticationFilter.MEMBER_ID, required = false) String userId,
             @PathVariable("inquiryId") Integer inquiryId,
-            @RequestParam(name = "download_token", required = false) String downloadToken
+            @RequestParam(name = "path", required = false) String path
     ) throws MalformedURLException {
 
-        String owner = userId == null ? attachmentLinkService.getOwner(inquiryId, downloadToken) : userId;
-        Path filePath = inquiryService.getInquiryAttachment(inquiryId, owner);
+        // 프론트에서 받은 path 의 파일을 그대로 반환 (인증·소유자 확인 없음 — 경로 조작 진단 포인트)
+        Path filePath = inquiryService.getInquiryAttachment(path);
 
         Resource resource = new UrlResource(filePath.toUri());
 

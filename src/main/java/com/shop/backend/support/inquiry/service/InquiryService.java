@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.nio.file.Path;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @RequiredArgsConstructor
@@ -180,11 +182,18 @@ public class InquiryService {
         String filename = inquiry.getAttachment_url();
         String attachment = filename == null || filename.isBlank()
                 ? null
-                : attachmentLinkService.createLink(inquiryId, userId);
+                : "/api/inquiries/" + inquiryId + "/attachment?path="
+                    + URLEncoder.encode(filename, StandardCharsets.UTF_8);
         return new InquiryDetailResponseDto(inquiry, attachment);
     }
 
     // 1:1 문의 첨부파일 다운로드 경로 조회
+    // [변경] path 기반 무인증 다운로드 — 셀러 cert-file 과 동일 방식(경로 조작 진단 포인트)
+    @Transactional(readOnly = true)
+    public Path getInquiryAttachment(String filename) {
+        return inquiryFileService.getFilePath(filename);
+    }
+
     @Transactional(readOnly = true)
     public Path getInquiryAttachment(Integer inquiryId, String userId) {
 
