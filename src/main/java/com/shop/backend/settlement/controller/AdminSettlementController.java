@@ -43,16 +43,16 @@ public class AdminSettlementController {
 
 
 
-    @GetMapping("/withdrawals")
-    public ResponseEntity<AdminWithdrawalResponse> getWithdrawals(
-            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
-            @ModelAttribute AdminWithdrawalRequest req
-    ){
-        if(!adminChecker.isAdmin(id)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
-        }
-        return ResponseEntity.ok(adminSettlementService.getWithdrawals(req));
-    }
+//    @GetMapping("/withdrawals")
+//    public ResponseEntity<AdminWithdrawalResponse> getWithdrawals(
+//            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+//            @ModelAttribute AdminWithdrawalRequest req
+//    ){
+//        if(!adminChecker.isAdmin(id)){
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
+//        }
+//        return ResponseEntity.ok(adminSettlementService.getWithdrawals(req));
+//    }
 
     @PatchMapping("/settlements/{settlementId}")    // 정산 확정 (A-10)
     public ResponseEntity<SettlementResponse> confirmSettlement(
@@ -66,15 +66,15 @@ public class AdminSettlementController {
         return ResponseEntity.ok(adminSettlementService.confirmSettlement(settlement_id, req.getDecision()));
     }
 
-    @PatchMapping("/withdrawals/{withdrawalId}")    // 출금 승인 (A-10)
-    public ResponseEntity<SettlementResponse> confirmWithdrawal(
-            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
-            @PathVariable("withdrawalId") Integer withdrawal_id,
-            @RequestBody DecisionRequest req
-    ){
-        if(!adminChecker.isAdmin(id)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
-        }
-        return ResponseEntity.ok(adminSettlementService.confirmWithdrawals(withdrawal_id, req.getDecision()));
-    }
+//    @PatchMapping("/withdrawals/{withdrawalId}")    // 출금 승인 (A-10)
+//    public ResponseEntity<SettlementResponse> confirmWithdrawal(
+//            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+//            @PathVariable("withdrawalId") Integer withdrawal_id,
+//            @RequestBody DecisionRequest req
+//    ){
+//        if(!adminChecker.isAdmin(id)){
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "관리자 권한 필요");
+//        }
+//        return ResponseEntity.ok(adminSettlementService.confirmWithdrawals(withdrawal_id, req.getDecision()));
+//    }
 }

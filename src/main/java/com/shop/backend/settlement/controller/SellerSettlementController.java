@@ -33,25 +33,25 @@ public class SellerSettlementController {
         return ResponseEntity.ok(sellerSettlementService.getRevenues(id, req));
     }
 
-    @GetMapping("/withdrawals")
-    public ResponseEntity<SellerWithdrawalResponse> getWithdrawals(
-            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
-            @RequestParam Integer page
-    ){
-        if(!sellerChecker.isSeller(id)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "판매자 권한 필요");
-        }
-        return ResponseEntity.ok(sellerSettlementService.getWithdrawals(id, page));
-    }
+//    @GetMapping("/withdrawals")
+//    public ResponseEntity<SellerWithdrawalResponse> getWithdrawals(
+//            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+//            @RequestParam Integer page
+//    ){
+//        if(!sellerChecker.isSeller(id)){
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "판매자 권한 필요");
+//        }
+//        return ResponseEntity.ok(sellerSettlementService.getWithdrawals(id, page));
+//    }
 
-    @PostMapping("/withdrawals")
-    public ResponseEntity<SettlementResponse> applyWithdrawals(
-            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
-            @RequestBody WithdrawalRequest req
-    ){
-        if(!sellerChecker.isSeller(id)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "판매자 권한 필요");
-        }
-        return ResponseEntity.ok(sellerSettlementService.applyWithdrawal(id, req.getAmount()));
-    }
+//    @PostMapping("/withdrawals")
+//    public ResponseEntity<SettlementResponse> applyWithdrawals(
+//            @RequestAttribute(value= JwtAuthenticationFilter.MEMBER_ID, required=false) String id,
+//            @RequestBody WithdrawalRequest req
+//    ){
+//        if(!sellerChecker.isSeller(id)){
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "판매자 권한 필요");
+//        }
+//        return ResponseEntity.ok(sellerSettlementService.applyWithdrawal(id, req.getAmount()));
+//    }
 }
